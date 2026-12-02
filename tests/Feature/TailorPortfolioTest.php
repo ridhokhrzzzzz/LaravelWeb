@@ -282,4 +282,61 @@ class TailorPortfolioTest extends TestCase
             ->assertOk()
             ->assertSee('https://wa.me/6288286492777?text=', false);
     }
+
+    public function test_activity_log_records_portfolio_and_category_changes_and_is_visible_to_admin(): void
+    {
+        Storage::fake('public');
+
+        $this->get(route('admin.activity-logs.index'))
+            ->assertRedirect(route('admin.login'));
+
+        $admin = User::factory()->create(['name' => 'Admin Penjahit']);
+        $this->actingAs($admin);
+
+        $this->post(route('admin.categories.store'), ['name' => 'Kemeja Silk'])
+            ->assertRedirect(route('admin.portfolios.index'));
+
+        $category = Category::query()->where('slug', 'kemeja-silk')->firstOrFail();
+
+        $pngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');
+        $this->post(route('admin.portfolios.store'), [
+            'category_id' => $category->id,
+            'title' => 'Kemeja Sutra Ivory',
+            'fabric_type' => 'Sutra Alam',
+            'description' => 'Kemeja formal ringan.',
+            'image' => UploadedFile::fake()->createWithContent('kemeja.png', $pngBytes),
+        ])->assertRedirect(route('admin.portfolios.index'));
+
+        $portfolio = Portfolio::query()->where('title', 'Kemeja Sutra Ivory')->firstOrFail();
+
+        $this->put(route('admin.portfolios.update', $portfolio), [
+            'category_id' => $category->id,
+            'title' => 'Kemeja Sutra Ivory Edisi 2',
+            'fabric_type' => 'Sutra Habotai',
+            'description' => 'Kemeja formal ringan.',
+        ])->assertRedirect(route('admin.portfolios.index'));
+
+        $this->assertDatabaseHas('activity_log', [
+            'log_name' => 'category',
+            'event' => 'created',
+            'subject_id' => $category->id,
+            'causer_id' => $admin->id,
+        ]);
+
+        $this->assertDatabaseHas('activity_log', [
+            'log_name' => 'portfolio',
+            'event' => 'updated',
+            'subject_id' => $portfolio->id,
+            'causer_id' => $admin->id,
+        ]);
+
+        $this->get(route('admin.activity-logs.index'))
+            ->assertOk()
+            ->assertSee('Kemeja Sutra Ivory Edisi 2')
+            ->assertSee('Admin Penjahit');
+
+        $this->get(route('admin.activity-logs.index', ['tipe' => 'portfolio']))
+            ->assertOk()
+            ->assertSee('Kemeja Sutra Ivory Edisi 2');
+    }
 }

@@ -14,7 +14,7 @@
 <body class="min-h-screen bg-ivory text-charcoal">
     <header class="border-b border-sand bg-white/90 backdrop-blur">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-4 sm:gap-6">
                 <a href="{{ route('admin.portfolios.index') }}" class="flex items-center gap-3">
                     <span class="flex h-9 w-9 items-center justify-center rounded-full bg-charcoal font-serif text-base font-semibold text-ivory">
                         AS
@@ -24,6 +24,19 @@
                         <span class="block text-[10px] font-semibold uppercase tracking-[0.2em] text-bronze">Panel Admin</span>
                     </div>
                 </a>
+
+                @auth
+                    <nav class="hidden items-center gap-4 border-l border-sand pl-5 text-xs font-semibold uppercase tracking-[0.12em] sm:flex">
+                        <a href="{{ route('admin.portfolios.index') }}"
+                           class="{{ request()->routeIs('admin.portfolios.*') ? 'text-bronze' : 'text-taupe hover:text-charcoal' }} transition">
+                            Portofolio
+                        </a>
+                        <a href="{{ route('admin.activity-logs.index') }}"
+                           class="{{ request()->routeIs('admin.activity-logs.*') ? 'text-bronze' : 'text-taupe hover:text-charcoal' }} transition">
+                            Riwayat Aktivitas
+                        </a>
+                    </nav>
+                @endauth
             </div>
 
             <div class="flex items-center gap-3 sm:gap-5">
