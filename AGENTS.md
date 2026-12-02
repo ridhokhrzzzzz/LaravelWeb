@@ -45,3 +45,13 @@ php artisan boost:install
 
 Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
 </laravel-boost-guidelines>
+---
+
+## Standar Arsitektur & Keamanan Web Jasa Jahit Custom
+
+1. **Controller Harus Ramping:** Controller hanya boleh menerima request, memanggil Service, dan mengembalikan view/redirect. Jangan menaruh logika upload file atau query rumit langsung di Controller.
+2. **Validasi Terpisah (`FormRequest`):** Semua validasi input form Admin (judul baju, kategori, jenis kain, deskripsi, dan validasi file foto) wajib dipisahkan ke kelas `FormRequest` di `app/Http/Requests/`.
+3. **Logika Bisnis & Upload File di `Service`:** Proses simpan, ubah (termasuk mengganti foto lama), dan hapus data serta foto baju hasil jahitan di penyimpanan publik wajib ditempatkan di dalam `app/Services/` (misalnya `PortfolioService`).
+4. **Keamanan Halaman Admin:** Seluruh rute kelola karya (tambah, edit, hapus) wajib dilindungi middleware `auth`. Konfigurasi nomor WhatsApp wajib selalu diambil melalui `config()` (bukan `env()` langsung di dalam Controller/Blade).
+5. **Performa Galeri Karya:** Pada halaman Galeri Karya dan Beranda, wajib gunakan *eager loading* `with('category')` untuk mencegah N+1 query dan gunakan `paginate()` agar halaman tetap ringan saat koleksi baju bertambah banyak.
+6. **Keamanan Data:** Relasi antara tabel baju dan kategori wajib memakai `foreignId()->constrained()`, dan tabel utama karya jahitan disarankan memakai `softDeletes()` agar data tidak hilang permanen jika terhapus tidak sengaja.

@@ -146,6 +146,12 @@
                         <x-portfolio-card :portfolio="$portfolio" />
                     @endforeach
                 </div>
+
+                @if ($featuredPortfolios->hasPages())
+                    <div class="mt-10">
+                        {{ $featuredPortfolios->links() }}
+                    </div>
+                @endif
             @else
                 <div class="mt-10 rounded-2xl border border-dashed border-sand bg-white/70 p-12 text-center text-sm text-taupe">
                     Belum ada karya unggulan yang ditandai. Silakan tambahkan karya melalui Panel Admin.

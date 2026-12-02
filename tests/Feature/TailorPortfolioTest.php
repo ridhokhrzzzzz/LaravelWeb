@@ -197,8 +197,24 @@ class TailorPortfolioTest extends TestCase
         $deleteResponse = $this->delete(route('admin.portfolios.destroy', $portfolio));
         $deleteResponse->assertRedirect(route('admin.portfolios.index'));
 
+        $this->assertSoftDeleted('portfolios', ['id' => $portfolio->id]);
+        $this->get(route('gallery.show', $portfolio))->assertNotFound();
+        Storage::disk('public')->assertExists($storedImagePath);
+
+        app(\App\Services\PortfolioService::class)->forceDeletePortfolio(
+            Portfolio::withTrashed()->findOrFail($portfolio->id)
+        );
         $this->assertDatabaseMissing('portfolios', ['id' => $portfolio->id]);
         Storage::disk('public')->assertMissing($storedImagePath);
+    }
+
+    public function test_admin_portfolio_form_request_validates_required_fields(): void
+    {
+        $admin = User::factory()->create();
+        $this->actingAs($admin);
+
+        $this->post(route('admin.portfolios.store'), [])
+            ->assertSessionHasErrors(['category_id', 'title', 'fabric_type', 'description', 'image']);
     }
 
     public function test_admin_can_create_category_and_cannot_delete_category_with_portfolios(): void
