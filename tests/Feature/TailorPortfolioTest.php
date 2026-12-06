@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Portfolio;
+use App\Models\Setting;
+use App\Models\Testimonial;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -128,7 +130,7 @@ class TailorPortfolioTest extends TestCase
         $this->post(route('admin.login.submit'), [
             'email' => 'admin@atelier.test',
             'password' => 'wrong-password',
-        ])->assertSessionHasErrors('email');
+        ])->assertSessionHasErrors('login');
 
         $this->post(route('admin.login.submit'), [
             'email' => 'admin@atelier.test',
@@ -338,5 +340,249 @@ class TailorPortfolioTest extends TestCase
         $this->get(route('admin.activity-logs.index', ['tipe' => 'portfolio']))
             ->assertOk()
             ->assertSee('Kemeja Sutra Ivory Edisi 2');
+    }
+
+    public function test_admin_can_view_trash_restore_and_force_delete_portfolios(): void
+    {
+        Storage::fake('public');
+
+        $this->get(route('admin.portfolios.trash'))
+            ->assertRedirect(route('admin.login'));
+
+        $admin = User::factory()->create(['name' => 'Admin Arsip']);
+        $this->actingAs($admin);
+
+        $category = Category::query()->create(['name' => 'Gaun Bridal', 'slug' => 'gaun-bridal']);
+        $pngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');
+
+        $this->post(route('admin.portfolios.store'), [
+            'category_id' => $category->id,
+            'title' => 'Gaun Bridal Lace',
+            'fabric_type' => 'French Lace',
+            'description' => 'Gaun pengantin custom.',
+            'image' => UploadedFile::fake()->createWithContent('bridal.png', $pngBytes),
+        ])->assertRedirect(route('admin.portfolios.index'));
+
+        $portfolio = Portfolio::query()->where('title', 'Gaun Bridal Lace')->firstOrFail();
+        $storedPath = $portfolio->image;
+
+        $this->delete(route('admin.portfolios.destroy', $portfolio))
+            ->assertRedirect(route('admin.portfolios.index'));
+
+        $this->get(route('admin.portfolios.trash'))
+            ->assertOk()
+            ->assertSee('Gaun Bridal Lace');
+
+        $this->patch(route('admin.portfolios.restore', $portfolio->id))
+            ->assertRedirect(route('admin.portfolios.trash'));
+
+        $this->assertNotSoftDeleted('portfolios', ['id' => $portfolio->id]);
+        $this->get(route('gallery.show', $portfolio))->assertOk();
+        $this->assertDatabaseHas('activity_log', [
+            'log_name' => 'portfolio',
+            'event' => 'restored',
+            'subject_id' => $portfolio->id,
+            'causer_id' => $admin->id,
+        ]);
+
+        $this->delete(route('admin.portfolios.destroy', $portfolio))
+            ->assertRedirect(route('admin.portfolios.index'));
+
+        $this->delete(route('admin.portfolios.force-delete', $portfolio->id))
+            ->assertRedirect(route('admin.portfolios.trash'));
+
+        $this->assertDatabaseMissing('portfolios', ['id' => $portfolio->id]);
+        Storage::disk('public')->assertMissing($storedPath);
+    }
+
+    public function test_admin_can_manage_testimonials_and_display_them_on_home_page(): void
+    {
+        Storage::fake('public');
+
+        $this->get(route('admin.testimonials.index'))
+            ->assertRedirect(route('admin.login'));
+
+        $admin = User::factory()->create();
+        $this->actingAs($admin);
+
+        $this->post(route('admin.testimonials.store'), [])
+            ->assertSessionHasErrors(['customer_name', 'garment_type', 'review']);
+
+        $pngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');
+
+        $this->post(route('admin.testimonials.store'), [
+            'customer_name' => 'Ibu Ratna Sari',
+            'garment_type' => 'Kebaya Akad Brokat',
+            'review' => 'Jahitannya sangat rapi dan pas di badan tanpa perlu banyak revisi.',
+            'photo' => UploadedFile::fake()->createWithContent('ratna.png', $pngBytes),
+        ])->assertRedirect(route('admin.testimonials.index'));
+
+        $testimonial = Testimonial::query()->where('customer_name', 'Ibu Ratna Sari')->firstOrFail();
+        $photoPath = $testimonial->photo;
+
+        $this->assertNotNull($photoPath);
+        Storage::disk('public')->assertExists($photoPath);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Ibu Ratna Sari')
+            ->assertSee('Kebaya Akad Brokat')
+            ->assertSee('Jahitannya sangat rapi dan pas di badan tanpa perlu banyak revisi.');
+
+        $this->delete(route('admin.testimonials.destroy', $testimonial))
+            ->assertRedirect(route('admin.testimonials.index'));
+
+        $this->assertDatabaseMissing('testimonials', ['id' => $testimonial->id]);
+        Storage::disk('public')->assertMissing($photoPath);
+    }
+
+    public function test_home_page_renders_interactive_cost_estimator_with_whatsapp_link(): void
+    {
+        config(['atelier.whatsapp_number' => '+62 882-8649-2777']);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Simulasi Estimasi Biaya Jahit')
+            ->assertSee('Kebaya &amp; Busana Adat', false)
+            ->assertSee('Jas &amp; Setelan Formal', false)
+            ->assertSee('Bawa Kain Sendiri')
+            ->assertSee('Kain dari Atelier / Penjahit')
+            ->assertSee('Konsultasi Hasil Simulasi via WhatsApp')
+            ->assertSee('https://wa.me/6288286492777?text=', false);
+    }
+
+    public function test_admin_can_update_and_delete_dynamic_logo_with_activity_log(): void
+    {
+        Storage::fake('public');
+
+        $this->post(route('admin.logo.update'), [])
+            ->assertRedirect(route('admin.login'));
+
+        $admin = User::factory()->create(['name' => 'Admin Logo']);
+        $this->actingAs($admin);
+
+        $this->post(route('admin.logo.update'), [])
+            ->assertSessionHasErrors('logo');
+
+        $pngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');
+
+        $this->post(route('admin.logo.update'), [
+            'logo' => UploadedFile::fake()->createWithContent('logo-baru.png', $pngBytes),
+        ])->assertRedirect();
+
+        $setting = Setting::query()->where('key', Setting::SITE_LOGO_KEY)->firstOrFail();
+        $storedPath = $setting->value;
+
+        $this->assertNotNull($storedPath);
+        Storage::disk('public')->assertExists($storedPath);
+        $this->assertStringContainsString('/storage/'.$storedPath, Setting::logoUrl());
+
+        $this->assertDatabaseHas('activity_log', [
+            'log_name' => 'setting',
+            'event' => 'created',
+            'subject_id' => $setting->id,
+            'causer_id' => $admin->id,
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('window.openLogoModal()', false);
+
+        $this->delete(route('admin.logo.destroy'))
+            ->assertRedirect();
+
+        $setting->refresh();
+        $this->assertNull($setting->value);
+        Storage::disk('public')->assertMissing($storedPath);
+        $this->assertStringContainsString('images/logo-alya.png', Setting::logoUrl());
+
+        $this->assertDatabaseHas('activity_log', [
+            'log_name' => 'setting',
+            'event' => 'updated',
+            'subject_id' => $setting->id,
+            'causer_id' => $admin->id,
+        ]);
+    }
+
+    public function test_public_register_is_closed_and_superadmin_can_manage_employees(): void
+    {
+        $this->get('/register')->assertNotFound();
+        $this->post('/register', [])->assertNotFound();
+
+        $superadmin = User::factory()->create([
+            'name' => 'Pemilik Alya',
+            'username' => 'adminalya123',
+            'role' => User::ROLE_SUPERADMIN,
+        ]);
+
+        $this->actingAs($superadmin);
+
+        $this->get(route('admin.users.index'))
+            ->assertOk()
+            ->assertSee('Kelola Admin / Pegawai');
+
+        $this->post(route('admin.users.store'), [
+            'name' => 'Sinta Pegawai',
+            'username' => 'sintapegawai',
+            'email' => 'sinta@alya.test',
+            'password' => 'rahasia123',
+        ])->assertRedirect(route('admin.users.index'));
+
+        $employee = User::query()->where('username', 'sintapegawai')->firstOrFail();
+        $this->assertSame(User::ROLE_ADMIN, $employee->role);
+
+        $this->patch(route('admin.users.reset-password', $employee), [
+            'password' => 'baru12345',
+        ])->assertRedirect(route('admin.users.index'));
+
+        $this->assertDatabaseHas('activity_log', [
+            'log_name' => 'user',
+            'event' => 'password_reset',
+            'subject_id' => $employee->id,
+            'causer_id' => $superadmin->id,
+        ]);
+
+        $this->delete(route('admin.users.destroy', $superadmin))
+            ->assertRedirect(route('admin.users.index'))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('users', ['id' => $superadmin->id]);
+
+        $this->delete(route('admin.users.destroy', $employee))
+            ->assertRedirect(route('admin.users.index'));
+
+        $this->assertDatabaseMissing('users', ['id' => $employee->id]);
+    }
+
+    public function test_employee_cannot_access_user_management_but_can_change_own_password(): void
+    {
+        $employee = User::factory()->create([
+            'username' => 'pegawaialya',
+            'password' => Hash::make('pegawai123'),
+            'role' => User::ROLE_ADMIN,
+        ]);
+
+        $this->post(route('admin.login.submit'), [
+            'login' => 'pegawaialya',
+            'password' => 'pegawai123',
+        ])->assertRedirect(route('admin.portfolios.index'));
+
+        $this->get(route('admin.users.index'))->assertForbidden();
+        $this->post(route('admin.users.store'), [
+            'name' => 'Hacker',
+            'username' => 'hacker123',
+            'password' => 'secret123',
+        ])->assertForbidden();
+
+        $this->get(route('admin.account.edit'))->assertOk();
+
+        $this->put(route('admin.account.password.update'), [
+            'current_password' => 'pegawai123',
+            'password' => 'pegawaibaru123',
+            'password_confirmation' => 'pegawaibaru123',
+        ])->assertRedirect(route('admin.account.edit'));
+
+        $employee->refresh();
+        $this->assertTrue(Hash::check('pegawaibaru123', $employee->password));
     }
 }

@@ -20,21 +20,29 @@ class AuthController extends Controller
     }
 
     /**
-     * Authenticate an administrator into the dashboard.
+     * Authenticate an administrator using username or email.
      */
     public function login(LoginRequest $request): RedirectResponse
     {
-        if (Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
+        $identifier = trim((string) ($request->input('login') ?? $request->input('email')));
+        $field = filter_var($identifier, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+
+        $credentials = [
+            $field => $identifier,
+            'password' => $request->input('password'),
+        ];
+
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
             return redirect()
                 ->intended(route('admin.portfolios.index'))
-                ->with('success', 'Selamat datang kembali di Panel Admin Atelier.');
+                ->with('success', 'Selamat datang kembali di Panel Admin '.config('atelier.brand_name').'.');
         }
 
         return back()
-            ->withErrors(['email' => 'Email atau kata sandi yang Anda masukkan tidak sesuai.'])
-            ->onlyInput('email');
+            ->withErrors(['login' => 'Username/email atau kata sandi yang Anda masukkan tidak sesuai.'])
+            ->onlyInput('login');
     }
 
     /**

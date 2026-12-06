@@ -29,6 +29,10 @@
            class="rounded-full border px-4 py-1.5 text-xs font-semibold transition {{ $activeType === 'category' ? 'border-charcoal bg-charcoal text-ivory' : 'border-sand bg-white text-charcoal hover:border-bronze' }}">
             Kategori
         </a>
+        <a href="{{ route('admin.activity-logs.index', ['tipe' => 'user']) }}"
+           class="rounded-full border px-4 py-1.5 text-xs font-semibold transition {{ $activeType === 'user' ? 'border-charcoal bg-charcoal text-ivory' : 'border-sand bg-white text-charcoal hover:border-bronze' }}">
+            Pengguna
+        </a>
     </div>
 
     <div class="mt-6 overflow-hidden rounded-3xl border border-sand bg-white shadow-sm">

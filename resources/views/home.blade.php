@@ -192,6 +192,54 @@
         </div>
     </section>
 
+    {{-- Interactive Cost Estimator --}}
+    <x-cost-estimator />
+
+    {{-- Customer Testimonials --}}
+    @if ($testimonials->isNotEmpty())
+        <section class="border-t border-sand/70 bg-linen/45 py-16 sm:py-20">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="mx-auto max-w-2xl text-center">
+                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-bronze">Cerita Pelanggan</p>
+                    <h2 class="mt-2 font-serif text-3xl font-semibold text-charcoal sm:text-4xl">
+                        Testimoni Hasil Jahitan
+                    </h2>
+                    <p class="mt-3 text-sm leading-relaxed text-taupe">
+                        Pengalaman para pelanggan yang memercayakan busana custom mereka di {{ config('atelier.brand_name') }}.
+                    </p>
+                </div>
+
+                <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($testimonials as $testimonial)
+                        <article class="flex flex-col justify-between rounded-2xl border border-sand bg-white/90 p-6 shadow-sm">
+                            <div>
+                                @if ($testimonial->photoUrl())
+                                    <div class="mb-5 aspect-[4/3] overflow-hidden rounded-xl border border-sand/70 bg-linen">
+                                        <img
+                                            src="{{ $testimonial->photoUrl() }}"
+                                            alt="Hasil pakai {{ $testimonial->garment_type }} oleh {{ $testimonial->customer_name }}"
+                                            loading="lazy"
+                                            class="h-full w-full object-cover"
+                                        >
+                                    </div>
+                                @endif
+
+                                <p class="font-serif text-lg italic leading-relaxed text-charcoal/90">
+                                    &ldquo;{{ $testimonial->review }}&rdquo;
+                                </p>
+                            </div>
+
+                            <div class="mt-5 border-t border-sand/70 pt-4">
+                                <p class="text-sm font-semibold text-charcoal">{{ $testimonial->customer_name }}</p>
+                                <p class="mt-0.5 text-xs font-medium text-bronze">{{ $testimonial->garment_type }}</p>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     {{-- Bottom Consultation CTA --}}
     <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="relative overflow-hidden rounded-3xl bg-charcoal px-6 py-14 text-ivory sm:px-12 lg:flex lg:items-center lg:justify-between">

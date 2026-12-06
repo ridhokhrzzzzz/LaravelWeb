@@ -94,6 +94,42 @@ class PortfolioController extends Controller
 
         return redirect()
             ->route('admin.portfolios.index')
-            ->with('success', 'Karya portofolio berhasil dihapus.');
+            ->with('success', 'Karya portofolio berhasil dipindahkan ke Arsip Terhapus.');
+    }
+
+    /**
+     * Display soft-deleted portfolios in the admin archive.
+     */
+    public function trash(): View
+    {
+        return view('admin.portfolios.trash', [
+            'portfolios' => $this->portfolioService->getTrashedPortfolios(),
+        ]);
+    }
+
+    /**
+     * Restore a soft-deleted portfolio piece.
+     */
+    public function restore(int $portfolioId): RedirectResponse
+    {
+        $portfolio = $this->portfolioService->findTrashedPortfolio($portfolioId);
+        $this->portfolioService->restorePortfolio($portfolio);
+
+        return redirect()
+            ->route('admin.portfolios.trash')
+            ->with('success', 'Karya portofolio berhasil dipulihkan ke galeri.');
+    }
+
+    /**
+     * Permanently delete a soft-deleted portfolio piece and its stored photo.
+     */
+    public function forceDelete(int $portfolioId): RedirectResponse
+    {
+        $portfolio = $this->portfolioService->findTrashedPortfolio($portfolioId);
+        $this->portfolioService->forceDeletePortfolio($portfolio);
+
+        return redirect()
+            ->route('admin.portfolios.trash')
+            ->with('success', 'Karya portofolio dan fotonya berhasil dihapus permanen.');
     }
 }

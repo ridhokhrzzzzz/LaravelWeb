@@ -19,19 +19,42 @@
 
     <header class="sticky top-0 z-40 border-b border-sand/80 bg-ivory/90 backdrop-blur-md">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-            <a href="{{ route('home') }}" class="group flex items-center gap-3">
-                <span class="flex h-10 w-10 items-center justify-center rounded-full border border-bronze/40 bg-linen font-serif text-lg font-semibold text-bronze transition group-hover:bg-bronze group-hover:text-ivory">
-                    AS
-                </span>
-                <div>
-                    <span class="block font-serif text-xl font-semibold tracking-wide text-charcoal">
-                        {{ config('atelier.brand_name') }}
-                    </span>
-                    <span class="block text-[10px] font-medium uppercase tracking-[0.22em] text-taupe">
-                        {{ config('atelier.tagline') }}
-                    </span>
-                </div>
-            </a>
+            @auth
+                <button type="button"
+                        onclick="window.openLogoModal()"
+                        title="Kelola Logo Website"
+                        class="group flex items-center gap-3 text-left">
+                    <img
+                        src="{{ \App\Models\Setting::logoUrl() }}"
+                        alt="Logo {{ config('atelier.brand_name') }}"
+                        class="h-9 w-9 shrink-0 rounded-full border border-bronze/40 bg-linen object-cover transition group-hover:border-bronze sm:h-10 sm:w-10"
+                    >
+                    <div>
+                        <span class="block font-serif text-xl font-semibold tracking-wide text-charcoal">
+                            {{ config('atelier.brand_name') }}
+                        </span>
+                        <span class="block text-[10px] font-medium uppercase tracking-[0.22em] text-taupe">
+                            {{ config('atelier.tagline') }}
+                        </span>
+                    </div>
+                </button>
+            @else
+                <a href="{{ route('home') }}" class="group flex items-center gap-3">
+                    <img
+                        src="{{ \App\Models\Setting::logoUrl() }}"
+                        alt="Logo {{ config('atelier.brand_name') }}"
+                        class="h-9 w-9 shrink-0 rounded-full border border-bronze/40 bg-linen object-cover transition group-hover:border-bronze sm:h-10 sm:w-10"
+                    >
+                    <div>
+                        <span class="block font-serif text-xl font-semibold tracking-wide text-charcoal">
+                            {{ config('atelier.brand_name') }}
+                        </span>
+                        <span class="block text-[10px] font-medium uppercase tracking-[0.22em] text-taupe">
+                            {{ config('atelier.tagline') }}
+                        </span>
+                    </div>
+                </a>
+            @endauth
 
             <nav class="hidden items-center gap-8 text-sm font-medium md:flex">
                 <a href="{{ route('home') }}"
@@ -45,15 +68,9 @@
                 <a href="{{ route('home') }}#proses-jahit" class="text-charcoal/80 transition hover:text-bronze">
                     Proses Jahit
                 </a>
-                @auth
-                    <a href="{{ route('admin.portfolios.index') }}" class="text-charcoal/80 transition hover:text-bronze">
-                        Dashboard Admin
-                    </a>
-                @else
-                    <a href="{{ route('admin.login') }}" class="text-charcoal/80 transition hover:text-bronze">
-                        Admin
-                    </a>
-                @endauth
+                <a href="{{ route('home') }}#simulasi-biaya" class="text-charcoal/80 transition hover:text-bronze">
+                    Simulasi Biaya
+                </a>
             </nav>
 
             <div class="hidden items-center gap-3 md:flex">
@@ -79,11 +96,7 @@
                 <a href="{{ route('home') }}" class="py-1 {{ request()->routeIs('home') ? 'text-bronze font-semibold' : 'text-charcoal' }}">Beranda</a>
                 <a href="{{ route('gallery.index') }}" class="py-1 {{ request()->routeIs('gallery.*') ? 'text-bronze font-semibold' : 'text-charcoal' }}">Galeri Karya</a>
                 <a href="{{ route('home') }}#proses-jahit" class="py-1 text-charcoal">Proses Jahit</a>
-                @auth
-                    <a href="{{ route('admin.portfolios.index') }}" class="py-1 text-charcoal">Dashboard Admin</a>
-                @else
-                    <a href="{{ route('admin.login') }}" class="py-1 text-charcoal">Login Admin</a>
-                @endauth
+                <a href="{{ route('home') }}#simulasi-biaya" class="py-1 text-charcoal">Simulasi Biaya</a>
                 <a href="{{ $waGeneralUrl }}" target="_blank" rel="noopener noreferrer"
                    class="mt-2 inline-flex items-center justify-center rounded-full bg-charcoal px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-ivory">
                     Konsultasi via WhatsApp
@@ -135,7 +148,6 @@
                         <li><a href="{{ route('home') }}" class="transition hover:text-bronze">Beranda</a></li>
                         <li><a href="{{ route('gallery.index') }}" class="transition hover:text-bronze">Galeri Karya</a></li>
                         <li><a href="{{ $waGeneralUrl }}" target="_blank" rel="noopener noreferrer" class="transition hover:text-bronze">Konsultasi WhatsApp</a></li>
-                        <li><a href="{{ route('admin.login') }}" class="transition hover:text-bronze">Portal Admin Atelier</a></li>
                     </ul>
                 </div>
             </div>
@@ -146,6 +158,10 @@
             </div>
         </div>
     </footer>
+
+    @auth
+        <x-logo-modal />
+    @endauth
 
     <script>
         document.getElementById('mobile-menu-btn')?.addEventListener('click', function () {

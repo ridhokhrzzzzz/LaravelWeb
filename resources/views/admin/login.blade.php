@@ -14,8 +14,12 @@
 <body class="flex min-h-screen items-center justify-center bg-gradient-to-br from-linen via-ivory to-linen px-4 py-12 text-charcoal">
     <div class="w-full max-w-md">
         <div class="mb-8 text-center">
-            <a href="{{ route('home') }}" class="inline-flex h-12 w-12 items-center justify-center rounded-full border border-bronze/40 bg-white font-serif text-xl font-semibold text-bronze shadow-sm">
-                AS
+            <a href="{{ route('home') }}" class="inline-block">
+                <img
+                    src="{{ \App\Models\Setting::logoUrl() }}"
+                    alt="Logo {{ config('atelier.brand_name') }}"
+                    class="mx-auto h-14 w-14 rounded-full border border-bronze/40 bg-white object-cover shadow-sm"
+                >
             </a>
             <h1 class="mt-4 font-serif text-3xl font-semibold text-charcoal">{{ config('atelier.brand_name') }}</h1>
             <p class="mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-taupe">Login Pengelola Portofolio</p>
@@ -38,17 +42,17 @@
                 @csrf
 
                 <div>
-                    <label for="email" class="block text-xs font-semibold uppercase tracking-[0.14em] text-taupe">
-                        Email Admin
+                    <label for="login" class="block text-xs font-semibold uppercase tracking-[0.14em] text-taupe">
+                        Username atau Email Admin
                     </label>
                     <input
-                        id="email"
-                        type="email"
-                        name="email"
-                        value="{{ old('email') }}"
+                        id="login"
+                        type="text"
+                        name="login"
+                        value="{{ old('login', old('email')) }}"
                         required
                         autofocus
-                        placeholder="admin@atelier.test"
+                        placeholder="adminalya123"
                         class="mt-2 w-full rounded-xl border border-sand bg-ivory/60 px-4 py-3 text-sm text-charcoal focus:border-bronze focus:bg-white focus:outline-none"
                     >
                 </div>
@@ -57,14 +61,25 @@
                     <label for="password" class="block text-xs font-semibold uppercase tracking-[0.14em] text-taupe">
                         Kata Sandi
                     </label>
-                    <input
-                        id="password"
-                        type="password"
-                        name="password"
-                        required
-                        placeholder="••••••••"
-                        class="mt-2 w-full rounded-xl border border-sand bg-ivory/60 px-4 py-3 text-sm text-charcoal focus:border-bronze focus:bg-white focus:outline-none"
-                    >
+                    <div class="relative mt-2">
+                        <input
+                            id="password"
+                            type="password"
+                            name="password"
+                            required
+                            placeholder="••••••••"
+                            class="w-full rounded-xl border border-sand bg-ivory/60 px-4 py-3 pr-11 text-sm text-charcoal focus:border-bronze focus:bg-white focus:outline-none"
+                        >
+                        <button type="button"
+                                onclick="window.togglePasswordVisibility('password', this)"
+                                aria-label="Tampilkan atau sembunyikan kata sandi"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-taupe transition hover:text-bronze">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="flex items-center justify-between">
@@ -85,5 +100,17 @@
             <a href="{{ route('home') }}" class="transition hover:text-bronze">&larr; Kembali ke Halaman Utama</a>
         </p>
     </div>
+
+    <script>
+        window.togglePasswordVisibility = function (inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (!input) {
+                return;
+            }
+            const isPassword = input.type === 'password';
+            input.type = isPassword ? 'text' : 'password';
+            btn.classList.toggle('text-bronze', isPassword);
+        };
+    </script>
 </body>
 </html>

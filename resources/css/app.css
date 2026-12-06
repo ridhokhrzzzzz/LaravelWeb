@@ -6,13 +6,13 @@
 @theme {
     --font-sans: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
     --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-    --color-ivory: #FAF7F2;
-    --color-linen: #EFE8DC;
-    --color-sand: #DFD4C3;
-    --color-bronze: #9A7B4F;
-    --color-bronze-dark: #7A5F39;
+    --color-ivory: #FDF8F6;
+    --color-linen: #FAF1F3;
+    --color-sand: #EEDCE1;
+    --color-bronze: #C5728B;
+    --color-bronze-dark: #AD5B74;
     --color-charcoal: #1C1917;
-    --color-taupe: #6B6259;
+    --color-taupe: #6E5D63;
 }
 
 @layer base {
@@ -23,7 +23,7 @@
     body {
         background-color: var(--color-ivory);
         color: var(--color-charcoal);
-        font-family: var(--font-sans);
+        font-family: var(--color-sans, var(--font-sans));
         -webkit-font-smoothing: antialiased;
     }
 }

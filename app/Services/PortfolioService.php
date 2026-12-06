@@ -175,6 +175,36 @@ class PortfolioService
     }
 
     /**
+     * Retrieve paginated soft-deleted portfolios for the admin archive page.
+     *
+     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator<int, Portfolio>
+     */
+    public function getTrashedPortfolios(int $perPage = 10): \Illuminate\Contracts\Pagination\LengthAwarePaginator
+    {
+        return Portfolio::onlyTrashed()
+            ->with('category')
+            ->latest('deleted_at')
+            ->paginate($perPage)
+            ->withQueryString();
+    }
+
+    /**
+     * Find a soft-deleted portfolio by its primary key.
+     */
+    public function findTrashedPortfolio(int $id): Portfolio
+    {
+        return Portfolio::onlyTrashed()->findOrFail($id);
+    }
+
+    /**
+     * Restore a soft-deleted portfolio so it appears again in the public gallery.
+     */
+    public function restorePortfolio(Portfolio $portfolio): void
+    {
+        $portfolio->restore();
+    }
+
+    /**
      * Permanently delete a portfolio piece and remove its stored photo from disk.
      */
     public function forceDeletePortfolio(Portfolio $portfolio): void

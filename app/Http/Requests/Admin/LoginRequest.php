@@ -22,7 +22,8 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'email'],
+            'login' => ['required_without:email', 'nullable', 'string'],
+            'email' => ['required_without:login', 'nullable', 'string'],
             'password' => ['required', 'string'],
         ];
     }
@@ -35,8 +36,8 @@ class LoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.required' => 'Alamat email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
+            'login.required_without' => 'Username atau email wajib diisi.',
+            'email.required_without' => 'Username atau email wajib diisi.',
             'password.required' => 'Kata sandi wajib diisi.',
         ];
     }
