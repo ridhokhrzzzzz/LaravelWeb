@@ -29,6 +29,14 @@
            class="rounded-full border px-4 py-1.5 text-xs font-semibold transition {{ $activeType === 'category' ? 'border-charcoal bg-charcoal text-ivory' : 'border-sand bg-white text-charcoal hover:border-bronze' }}">
             Kategori
         </a>
+        <a href="{{ route('admin.activity-logs.index', ['tipe' => 'testimonial']) }}"
+           class="rounded-full border px-4 py-1.5 text-xs font-semibold transition {{ $activeType === 'testimonial' ? 'border-charcoal bg-charcoal text-ivory' : 'border-sand bg-white text-charcoal hover:border-bronze' }}">
+            Testimoni
+        </a>
+        <a href="{{ route('admin.activity-logs.index', ['tipe' => 'setting']) }}"
+           class="rounded-full border px-4 py-1.5 text-xs font-semibold transition {{ $activeType === 'setting' ? 'border-charcoal bg-charcoal text-ivory' : 'border-sand bg-white text-charcoal hover:border-bronze' }}">
+            Pengaturan Alya
+        </a>
         <a href="{{ route('admin.activity-logs.index', ['tipe' => 'user']) }}"
            class="rounded-full border px-4 py-1.5 text-xs font-semibold transition {{ $activeType === 'user' ? 'border-charcoal bg-charcoal text-ivory' : 'border-sand bg-white text-charcoal hover:border-bronze' }}">
             Pengguna
@@ -67,7 +75,7 @@
 
                             <div class="text-xs text-taupe">
                                 Oleh <strong class="font-semibold text-charcoal">{{ $log->causer?->name ?? 'Sistem' }}</strong>
-                                &middot; {{ $log->created_at?->format('d M Y, H:i') }}
+                                &middot; {{ $log->created_at?->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
                             </div>
                         </div>
 

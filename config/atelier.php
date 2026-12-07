@@ -5,7 +5,7 @@ $whatsappNumber = ($rawWhatsapp !== null && $rawWhatsapp !== '') ? $rawWhatsapp 
 
 return [
     'brand_name' => env('ATELIER_BRAND_NAME', 'Alya'),
-    'tagline' => 'Bespoke & Custom Tailoring',
+    'tagline' => 'A – Akurat, L – Lengkap, Y – Yakin, A – Artistik',
     'whatsapp_number' => $whatsappNumber,
     'whatsapp_display' => env('ATELIER_WHATSAPP_DISPLAY') ?: '+'.preg_replace('/^(\d{2})(\d{3})(\d{4})(\d+)$/', '$1 $2-$3-$4', $whatsappNumber),
     'address' => 'Jl. Kemang Raya No. 48, Jakarta Selatan',

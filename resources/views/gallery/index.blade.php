@@ -3,7 +3,7 @@
 @section('title', 'Galeri Karya — ' . config('atelier.brand_name'))
 
 @section('content')
-    <section class="border-b border-sand/80 bg-linen/50 py-12 sm:py-16">
+    <section class="border-b border-sand/80 bg-linen/30 py-12 sm:py-16">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
                 <div>

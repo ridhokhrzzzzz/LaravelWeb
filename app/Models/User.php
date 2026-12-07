@@ -43,7 +43,13 @@ class User extends Authenticatable
             ->useLogName('user')
             ->logOnly(['name', 'username', 'email', 'role'])
             ->logOnlyDirty()
-            ->dontSubmitEmptyLogs();
+            ->dontSubmitEmptyLogs()
+            ->setDescriptionForEvent(fn (string $eventName): string => match ($eventName) {
+                'created' => 'Menambahkan akun pengelola',
+                'updated' => 'Memperbarui data akun pengelola',
+                'deleted' => 'Menghapus akun pengelola',
+                default => "Aktivitas {$eventName} pada akun pengelola",
+            });
     }
 
     /**

@@ -292,7 +292,10 @@ class TailorPortfolioTest extends TestCase
         $this->get(route('admin.activity-logs.index'))
             ->assertRedirect(route('admin.login'));
 
-        $admin = User::factory()->create(['name' => 'Admin Penjahit']);
+        $admin = User::factory()->create([
+            'name' => 'Admin Penjahit',
+            'role' => User::ROLE_SUPERADMIN,
+        ]);
         $this->actingAs($admin);
 
         $this->post(route('admin.categories.store'), ['name' => 'Kemeja Silk'])
@@ -568,6 +571,7 @@ class TailorPortfolioTest extends TestCase
         ])->assertRedirect(route('admin.portfolios.index'));
 
         $this->get(route('admin.users.index'))->assertForbidden();
+        $this->get(route('admin.activity-logs.index'))->assertForbidden();
         $this->post(route('admin.users.store'), [
             'name' => 'Hacker',
             'username' => 'hacker123',
@@ -584,5 +588,78 @@ class TailorPortfolioTest extends TestCase
 
         $employee->refresh();
         $this->assertTrue(Hash::check('pegawaibaru123', $employee->password));
+    }
+
+    public function test_admin_can_update_boutique_profile_and_home_displays_location_map(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Jl. Nuri No. 6')
+            ->assertSee('@alya_official29')
+            ->assertSee('Buka Rute di Google Maps');
+
+        $this->get(route('admin.boutique-profile.edit'))
+            ->assertRedirect(route('admin.login'));
+
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $this->actingAs($admin);
+
+        $this->get(route('admin.boutique-profile.edit'))
+            ->assertOk()
+            ->assertSee('Profil &amp; Lokasi Alya', false);
+
+        $this->put(route('admin.boutique-profile.update'), [
+            'boutique_address' => 'Jl. Sudirman No. 10, Prabumulih',
+            'boutique_hours' => 'Senin - Sabtu, 09.00 - 17.00 WIB',
+            'instagram_handle' => '@alya_baru',
+            'instagram_url' => 'https://www.instagram.com/alya_baru/',
+            'google_maps_url' => 'https://www.google.com/maps/search/?api=1&query=-3.42,104.24',
+            'google_maps_embed_url' => '<iframe src="https://maps.google.com/maps?q=-3.42,104.24&output=embed" width="600"></iframe>',
+        ])->assertRedirect(route('admin.boutique-profile.edit'));
+
+        $profile = Setting::boutiqueProfile();
+        $this->assertSame('Jl. Sudirman No. 10, Prabumulih', $profile['boutique_address']);
+        $this->assertSame('https://maps.google.com/maps?q=-3.42,104.24&output=embed', $profile['google_maps_embed_url']);
+
+        $this->assertDatabaseHas('activity_log', [
+            'log_name' => 'setting',
+            'causer_id' => $admin->id,
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Jl. Sudirman No. 10, Prabumulih')
+            ->assertSee('@alya_baru')
+            ->assertSee('https://maps.google.com/maps?q=-3.42,104.24&amp;output=embed', false);
+    }
+
+    public function test_about_alya_page_is_accessible_and_displays_story_and_location_map(): void
+    {
+        $this->get(route('about'))
+            ->assertOk()
+            ->assertSee('Cerita Singkat Alya')
+            ->assertSee('Filosofi Brand ALYA')
+            ->assertSee('Akurat')
+            ->assertSee('Lengkap')
+            ->assertSee('Yakin')
+            ->assertSee('Artistik')
+            ->assertSee('Jl. Nuri No. 6')
+            ->assertSee('WhatsApp')
+            ->assertSee('@alya_official29')
+            ->assertSee('Buka Rute di Google Maps');
+    }
+
+    public function test_application_uses_asia_jakarta_timezone_and_indonesian_locale(): void
+    {
+        $this->assertSame('Asia/Jakarta', config('app.timezone'));
+        $this->assertSame('id', config('app.locale'));
+        $this->assertSame('id_ID', config('app.faker_locale'));
+
+        $superadmin = User::factory()->create(['role' => User::ROLE_SUPERADMIN]);
+        $this->actingAs($superadmin);
+
+        $this->get(route('admin.activity-logs.index'))
+            ->assertOk()
+            ->assertSee('WIB');
     }
 }

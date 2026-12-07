@@ -11,20 +11,30 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-ivory text-charcoal">
+<body class="relative min-h-screen bg-ivory text-charcoal">
+    <x-particle-canvas mode="workspace" />
     {{-- Mobile Top Bar --}}
-    <header class="sticky top-0 z-30 flex items-center justify-between border-b border-sand bg-linen/95 px-4 py-3 backdrop-blur lg:hidden">
-        <div class="flex items-center gap-3">
+    <header class="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-sand bg-linen/95 px-4 py-3 backdrop-blur lg:hidden">
+        <div class="flex min-w-0 items-center gap-2.5">
             <button type="button"
                     id="admin-sidebar-open"
                     aria-label="Buka menu sidebar"
-                    class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-sand bg-white text-charcoal transition hover:border-bronze hover:text-bronze">
+                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sand bg-white text-charcoal transition hover:border-bronze hover:text-bronze">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
                 </svg>
             </button>
-            <span class="font-serif text-lg font-semibold text-charcoal">{{ config('atelier.brand_name') }} — Panel Admin</span>
+            <img src="{{ \App\Models\Setting::logoUrl() }}"
+                 alt="Logo {{ config('atelier.brand_name') }}"
+                 class="h-8 w-8 shrink-0 rounded-full border border-bronze/40 bg-white object-cover">
+            <span class="truncate font-serif text-lg font-semibold text-charcoal">{{ config('atelier.brand_name') }}</span>
         </div>
+
+        @auth
+            <span class="shrink-0 rounded-full bg-bronze/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-bronze">
+                {{ auth()->user()->isSuperadmin() ? 'SUPERADMIN' : 'ADMIN' }}
+            </span>
+        @endauth
     </header>
 
     {{-- Mobile Backdrop --}}
@@ -47,7 +57,12 @@
                     >
                     <div>
                         <span class="block font-serif text-xl font-semibold leading-tight text-charcoal">{{ config('atelier.brand_name') }}</span>
-                        <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-bronze">Panel Admin</span>
+                        <span class="block text-[8px] font-medium uppercase leading-snug tracking-[0.1em] text-taupe">
+                            <span class="font-semibold text-bronze">A</span> – Akurat,
+                            <span class="font-semibold text-bronze">L</span> – Lengkap,
+                            <span class="font-semibold text-bronze">Y</span> – Yakin,
+                            <span class="font-semibold text-bronze">A</span> – Artistik
+                        </span>
                     </div>
                 </button>
             @else
@@ -59,7 +74,12 @@
                     >
                     <div>
                         <span class="block font-serif text-xl font-semibold leading-tight text-charcoal">{{ config('atelier.brand_name') }}</span>
-                        <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-bronze">Panel Admin</span>
+                        <span class="block text-[8px] font-medium uppercase leading-snug tracking-[0.1em] text-taupe">
+                            <span class="font-semibold text-bronze">A</span> – Akurat,
+                            <span class="font-semibold text-bronze">L</span> – Lengkap,
+                            <span class="font-semibold text-bronze">Y</span> – Yakin,
+                            <span class="font-semibold text-bronze">A</span> – Artistik
+                        </span>
                     </div>
                 </a>
             @endauth
@@ -81,6 +101,7 @@
                     $isTestimonial = request()->routeIs('admin.testimonials.*');
                     $isActivity = request()->routeIs('admin.activity-logs.*');
                     $isUsers = request()->routeIs('admin.users.*');
+                    $isBoutiqueProfile = request()->routeIs('admin.boutique-profile.*');
                     $isAccount = request()->routeIs('admin.account.*');
                 @endphp
 
@@ -108,15 +129,15 @@
                     <span>Testimoni</span>
                 </a>
 
-                <a href="{{ route('admin.activity-logs.index') }}"
-                   class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition {{ $isActivity ? 'bg-bronze text-white shadow-xs' : 'text-charcoal/80 hover:bg-white hover:text-bronze' }}">
-                    <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
-                    </svg>
-                    <span>Riwayat Aktivitas</span>
-                </a>
-
                 @if (auth()->user()?->isSuperadmin())
+                    <a href="{{ route('admin.activity-logs.index') }}"
+                       class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition {{ $isActivity ? 'bg-bronze text-white shadow-xs' : 'text-charcoal/80 hover:bg-white hover:text-bronze' }}">
+                        <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+                        </svg>
+                        <span>Riwayat Aktivitas</span>
+                    </a>
+
                     <a href="{{ route('admin.users.index') }}"
                        class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition {{ $isUsers ? 'bg-bronze text-white shadow-xs' : 'text-charcoal/80 hover:bg-white hover:text-bronze' }}">
                         <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -125,6 +146,15 @@
                         <span>Kelola Pegawai</span>
                     </a>
                 @endif
+
+                <a href="{{ route('admin.boutique-profile.edit') }}"
+                   class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition {{ $isBoutiqueProfile ? 'bg-bronze text-white shadow-xs' : 'text-charcoal/80 hover:bg-white hover:text-bronze' }}">
+                    <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/>
+                    </svg>
+                    <span>Profil &amp; Lokasi {{ config('atelier.brand_name') }}</span>
+                </a>
 
                 <a href="{{ route('admin.account.edit') }}"
                    class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition {{ $isAccount ? 'bg-bronze text-white shadow-xs' : 'text-charcoal/80 hover:bg-white hover:text-bronze' }}">
@@ -140,7 +170,7 @@
                 <div class="mb-3 rounded-xl border border-sand bg-ivory px-3.5 py-2.5">
                     <p class="truncate text-xs font-semibold text-charcoal">{{ auth()->user()->name }}</p>
                     <p class="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-bronze">
-                        {{ auth()->user()->isSuperadmin() ? 'Superadmin' : 'Pegawai' }}
+                        {{ auth()->user()->isSuperadmin() ? 'SUPERADMIN' : 'ADMIN' }}
                     </p>
                 </div>
 
@@ -164,7 +194,7 @@
     </aside>
 
     {{-- Main Content --}}
-    <div class="lg:pl-64">
+    <div class="relative z-10 lg:pl-64">
         <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
             @if (session('success'))
                 <div class="mb-6 flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3.5 text-sm text-emerald-900">

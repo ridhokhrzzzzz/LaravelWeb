@@ -44,7 +44,14 @@ class Portfolio extends Model
             ->useLogName('portfolio')
             ->logOnly(['category_id', 'title', 'fabric_type', 'description', 'image', 'is_featured'])
             ->logOnlyDirty()
-            ->dontSubmitEmptyLogs();
+            ->dontSubmitEmptyLogs()
+            ->setDescriptionForEvent(fn (string $eventName): string => match ($eventName) {
+                'created' => 'Menambahkan karya portofolio',
+                'updated' => 'Memperbarui karya portofolio',
+                'deleted' => 'Menghapus karya portofolio',
+                'restored' => 'Memulihkan karya portofolio',
+                default => "Aktivitas {$eventName} pada portofolio",
+            });
     }
 
     /**

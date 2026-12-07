@@ -11,8 +11,9 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="flex min-h-screen items-center justify-center bg-gradient-to-br from-linen via-ivory to-linen px-4 py-12 text-charcoal">
-    <div class="w-full max-w-md">
+<body class="relative flex min-h-screen items-center justify-center bg-ivory px-4 py-12 text-charcoal">
+    <x-particle-canvas mode="public" />
+    <div class="relative z-10 w-full max-w-md">
         <div class="mb-8 text-center">
             <a href="{{ route('home') }}" class="inline-block">
                 <img
@@ -22,7 +23,12 @@
                 >
             </a>
             <h1 class="mt-4 font-serif text-3xl font-semibold text-charcoal">{{ config('atelier.brand_name') }}</h1>
-            <p class="mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-taupe">Login Pengelola Portofolio</p>
+            <p class="mt-1 text-[10px] font-medium uppercase tracking-[0.14em] text-taupe">
+                <span class="font-semibold text-bronze">A</span> – Akurat,
+                <span class="font-semibold text-bronze">L</span> – Lengkap,
+                <span class="font-semibold text-bronze">Y</span> – Yakin,
+                <span class="font-semibold text-bronze">A</span> – Artistik
+            </p>
         </div>
 
         <div class="rounded-3xl border border-sand bg-white p-8 shadow-lg">

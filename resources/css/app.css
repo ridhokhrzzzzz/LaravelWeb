@@ -18,6 +18,7 @@
 @layer base {
     html {
         scroll-behavior: smooth;
+        overflow-x: hidden;
     }
 
     body {
@@ -25,5 +26,6 @@
         color: var(--color-charcoal);
         font-family: var(--color-sans, var(--font-sans));
         -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
     }
 }

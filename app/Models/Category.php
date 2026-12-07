@@ -36,7 +36,13 @@ class Category extends Model
             ->useLogName('category')
             ->logOnly(['name', 'slug'])
             ->logOnlyDirty()
-            ->dontSubmitEmptyLogs();
+            ->dontSubmitEmptyLogs()
+            ->setDescriptionForEvent(fn (string $eventName): string => match ($eventName) {
+                'created' => 'Menambahkan kategori busana',
+                'updated' => 'Memperbarui kategori busana',
+                'deleted' => 'Menghapus kategori busana',
+                default => "Aktivitas {$eventName} pada kategori",
+            });
     }
 
     /**

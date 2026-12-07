@@ -12,45 +12,52 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen flex flex-col bg-ivory text-charcoal selection:bg-bronze/20 selection:text-charcoal">
+<body class="relative min-h-screen flex flex-col bg-ivory text-charcoal selection:bg-bronze/20 selection:text-charcoal">
+    <x-particle-canvas mode="public" />
     @php
         $waGeneralUrl = \App\Models\Portfolio::whatsappLink('Halo ' . config('atelier.brand_name') . ', saya ingin berkonsultasi mengenai jasa jahit custom.');
     @endphp
 
     <header class="sticky top-0 z-40 border-b border-sand/80 bg-ivory/90 backdrop-blur-md">
-        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+        <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4 lg:px-8">
             @auth
                 <button type="button"
                         onclick="window.openLogoModal()"
                         title="Kelola Logo Website"
-                        class="group flex items-center gap-3 text-left">
+                        class="group flex min-w-0 flex-1 items-center gap-2.5 text-left sm:flex-initial sm:gap-3">
                     <img
                         src="{{ \App\Models\Setting::logoUrl() }}"
                         alt="Logo {{ config('atelier.brand_name') }}"
                         class="h-9 w-9 shrink-0 rounded-full border border-bronze/40 bg-linen object-cover transition group-hover:border-bronze sm:h-10 sm:w-10"
                     >
-                    <div>
+                    <div class="min-w-0">
                         <span class="block font-serif text-xl font-semibold tracking-wide text-charcoal">
                             {{ config('atelier.brand_name') }}
                         </span>
-                        <span class="block text-[10px] font-medium uppercase tracking-[0.22em] text-taupe">
-                            {{ config('atelier.tagline') }}
+                        <span class="block text-[8px] font-medium uppercase leading-tight tracking-[0.12em] text-taupe sm:whitespace-nowrap sm:text-[10.5px] sm:tracking-[0.14em]">
+                            <span class="font-semibold text-bronze">A</span> – Akurat,
+                            <span class="font-semibold text-bronze">L</span> – Lengkap,
+                            <span class="font-semibold text-bronze">Y</span> – Yakin,
+                            <span class="font-semibold text-bronze">A</span> – Artistik
                         </span>
                     </div>
                 </button>
             @else
-                <a href="{{ route('home') }}" class="group flex items-center gap-3">
+                <a href="{{ route('home') }}" class="group flex min-w-0 flex-1 items-center gap-2.5 sm:flex-initial sm:gap-3">
                     <img
                         src="{{ \App\Models\Setting::logoUrl() }}"
                         alt="Logo {{ config('atelier.brand_name') }}"
                         class="h-9 w-9 shrink-0 rounded-full border border-bronze/40 bg-linen object-cover transition group-hover:border-bronze sm:h-10 sm:w-10"
                     >
-                    <div>
+                    <div class="min-w-0">
                         <span class="block font-serif text-xl font-semibold tracking-wide text-charcoal">
                             {{ config('atelier.brand_name') }}
                         </span>
-                        <span class="block text-[10px] font-medium uppercase tracking-[0.22em] text-taupe">
-                            {{ config('atelier.tagline') }}
+                        <span class="block text-[8px] font-medium uppercase leading-tight tracking-[0.12em] text-taupe sm:whitespace-nowrap sm:text-[10.5px] sm:tracking-[0.14em]">
+                            <span class="font-semibold text-bronze">A</span> – Akurat,
+                            <span class="font-semibold text-bronze">L</span> – Lengkap,
+                            <span class="font-semibold text-bronze">Y</span> – Yakin,
+                            <span class="font-semibold text-bronze">A</span> – Artistik
                         </span>
                     </div>
                 </a>
@@ -71,6 +78,10 @@
                 <a href="{{ route('home') }}#simulasi-biaya" class="text-charcoal/80 transition hover:text-bronze">
                     Simulasi Biaya
                 </a>
+                <a href="{{ route('about') }}"
+                   class="{{ request()->routeIs('about') ? 'text-bronze font-semibold' : 'text-charcoal/80 hover:text-bronze' }} transition">
+                    Tentang {{ config('atelier.brand_name') }}
+                </a>
             </nav>
 
             <div class="hidden items-center gap-3 md:flex">
@@ -84,7 +95,7 @@
             </div>
 
             <button type="button" id="mobile-menu-btn" aria-label="Buka menu navigasi"
-                    class="inline-flex items-center justify-center rounded-lg border border-sand p-2 text-charcoal md:hidden">
+                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-sand bg-white/80 text-charcoal md:hidden">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                 </svg>
@@ -92,52 +103,65 @@
         </div>
 
         <div id="mobile-menu" class="hidden border-t border-sand bg-ivory px-4 py-4 md:hidden">
-            <div class="flex flex-col space-y-3 text-sm font-medium">
-                <a href="{{ route('home') }}" class="py-1 {{ request()->routeIs('home') ? 'text-bronze font-semibold' : 'text-charcoal' }}">Beranda</a>
-                <a href="{{ route('gallery.index') }}" class="py-1 {{ request()->routeIs('gallery.*') ? 'text-bronze font-semibold' : 'text-charcoal' }}">Galeri Karya</a>
-                <a href="{{ route('home') }}#proses-jahit" class="py-1 text-charcoal">Proses Jahit</a>
-                <a href="{{ route('home') }}#simulasi-biaya" class="py-1 text-charcoal">Simulasi Biaya</a>
+            <div class="flex flex-col divide-y divide-sand/50 text-sm font-medium">
+                <a href="{{ route('home') }}" class="py-3 {{ request()->routeIs('home') ? 'text-bronze font-semibold' : 'text-charcoal' }}">Beranda</a>
+                <a href="{{ route('gallery.index') }}" class="py-3 {{ request()->routeIs('gallery.*') ? 'text-bronze font-semibold' : 'text-charcoal' }}">Galeri Karya</a>
+                <a href="{{ route('home') }}#proses-jahit" class="py-3 text-charcoal">Proses Jahit</a>
+                <a href="{{ route('home') }}#simulasi-biaya" class="py-3 text-charcoal">Simulasi Biaya</a>
+                <a href="{{ route('about') }}" class="py-3 {{ request()->routeIs('about') ? 'text-bronze font-semibold' : 'text-charcoal' }}">Tentang {{ config('atelier.brand_name') }}</a>
                 <a href="{{ $waGeneralUrl }}" target="_blank" rel="noopener noreferrer"
-                   class="mt-2 inline-flex items-center justify-center rounded-full bg-charcoal px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-ivory">
+                   class="mt-3 inline-flex min-h-[44px] items-center justify-center rounded-full bg-charcoal px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-ivory">
                     Konsultasi via WhatsApp
                 </a>
             </div>
         </div>
     </header>
 
-    <main class="flex-1">
+    <main class="relative z-10 flex-1">
         @yield('content')
     </main>
 
-    <footer class="mt-20 border-t border-sand bg-linen/70">
+    <footer class="relative z-10 mt-20 border-t border-sand bg-linen/70">
         <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
             <div class="grid gap-10 md:grid-cols-3">
                 <div>
                     <p class="font-serif text-2xl font-semibold text-charcoal">{{ config('atelier.brand_name') }}</p>
-                    <p class="mt-1 text-xs uppercase tracking-[0.2em] text-bronze">{{ config('atelier.tagline') }}</p>
+                    <p class="mt-1 text-[10px] font-medium uppercase tracking-[0.14em] text-taupe">
+                        <span class="font-semibold text-bronze">A</span> – Akurat,
+                        <span class="font-semibold text-bronze">L</span> – Lengkap,
+                        <span class="font-semibold text-bronze">Y</span> – Yakin,
+                        <span class="font-semibold text-bronze">A</span> – Artistik
+                    </p>
                     <p class="mt-4 max-w-sm text-sm leading-relaxed text-taupe">
                         Rumah jahit custom yang memadukan presisi pola anatomis, kurasi kain premium, dan pengerjaan tangan penuh ketelitian untuk momen istimewa Anda.
                     </p>
                 </div>
 
                 <div>
-                    <h3 class="text-xs font-semibold uppercase tracking-[0.18em] text-charcoal">Kunjungi Atelier</h3>
+                    @php
+                        $footerBoutique = \App\Models\Setting::boutiqueProfile();
+                    @endphp
+                    <h3 class="text-xs font-semibold uppercase tracking-[0.18em] text-charcoal">Kunjungi {{ config('atelier.brand_name') }}</h3>
                     <dl class="mt-4 space-y-2.5 text-sm text-taupe">
                         <div>
                             <dt class="sr-only">Alamat</dt>
-                            <dd>{{ config('atelier.address') }}</dd>
+                            <dd>{{ $footerBoutique['boutique_address'] }}</dd>
                         </div>
                         <div>
                             <dt class="sr-only">Jam Operasional</dt>
-                            <dd>{{ config('atelier.hours') }}</dd>
+                            <dd>{{ $footerBoutique['boutique_hours'] }}</dd>
                         </div>
                         <div>
                             <dt class="sr-only">WhatsApp</dt>
                             <dd>WhatsApp: {{ config('atelier.whatsapp_display') }}</dd>
                         </div>
                         <div>
-                            <dt class="sr-only">Email</dt>
-                            <dd>{{ config('atelier.email') }}</dd>
+                            <dt class="sr-only">Instagram</dt>
+                            <dd>
+                                <a href="{{ $footerBoutique['instagram_url'] }}" target="_blank" rel="noopener noreferrer" class="transition hover:text-bronze">
+                                    Instagram: {{ $footerBoutique['instagram_handle'] }}
+                                </a>
+                            </dd>
                         </div>
                     </dl>
                 </div>
@@ -147,6 +171,7 @@
                     <ul class="mt-4 space-y-2.5 text-sm text-taupe">
                         <li><a href="{{ route('home') }}" class="transition hover:text-bronze">Beranda</a></li>
                         <li><a href="{{ route('gallery.index') }}" class="transition hover:text-bronze">Galeri Karya</a></li>
+                        <li><a href="{{ route('about') }}" class="transition hover:text-bronze">Tentang {{ config('atelier.brand_name') }}</a></li>
                         <li><a href="{{ $waGeneralUrl }}" target="_blank" rel="noopener noreferrer" class="transition hover:text-bronze">Konsultasi WhatsApp</a></li>
                     </ul>
                 </div>
@@ -164,9 +189,16 @@
     @endauth
 
     <script>
-        document.getElementById('mobile-menu-btn')?.addEventListener('click', function () {
-            document.getElementById('mobile-menu')?.classList.toggle('hidden');
-        });
+        (function () {
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            btn?.addEventListener('click', function () {
+                menu?.classList.toggle('hidden');
+            });
+            menu?.querySelectorAll('a').forEach((link) => {
+                link.addEventListener('click', () => menu.classList.add('hidden'));
+            });
+        })();
     </script>
 </body>
 </html>

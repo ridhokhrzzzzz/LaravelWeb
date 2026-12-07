@@ -35,7 +35,7 @@
                                         {{ $portfolio->category?->name ?? '-' }}
                                     </span>
                                     <span class="text-[11px] text-taupe">
-                                        Dihapus: {{ $portfolio->deleted_at?->format('d M Y, H:i') }}
+                                        Dihapus: {{ $portfolio->deleted_at?->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
                                     </span>
                                 </div>
 
