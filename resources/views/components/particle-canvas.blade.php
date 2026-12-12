@@ -53,6 +53,7 @@
             let time = 0;
             let particles = [];
             let threads = [];
+            let coutureItems = [];
             let draggedParticle = null;
 
             const mouse = { x: null, y: null };
@@ -95,6 +96,28 @@
                 }));
             };
 
+            const createCoutureItems = () => {
+                const itemCount = width < 768 ? 3 : 6;
+                const types = ['scissors', 'ruler', 'tape'];
+                coutureItems = Array.from({ length: itemCount }, (_, i) => {
+                    const onLeft = i % 2 === 0;
+                    const edgeX = onLeft
+                        ? Math.random() * (width * 0.18) + 24
+                        : width - (Math.random() * (width * 0.18) + 24);
+
+                    return {
+                        type: types[i % types.length],
+                        x: edgeX,
+                        y: height * (0.15 + (i / Math.max(itemCount - 1, 1)) * 0.72),
+                        vy: -(0.06 + (i % 3) * 0.03),
+                        angle: Math.random() * Math.PI * 2,
+                        spin: (i % 2 === 0 ? 1 : -1) * 0.0018,
+                        scale: width < 768 ? 0.8 : 1.05,
+                        isGold: i % 3 === 1,
+                    };
+                });
+            };
+
             const resize = () => {
                 const dpr = Math.min(window.devicePixelRatio || 1, 2);
                 width = window.innerWidth;
@@ -106,6 +129,7 @@
 
                 createParticles();
                 createThreads();
+                createCoutureItems();
             };
 
             const buildThreadGradient = (isStitch) => {
@@ -256,6 +280,63 @@
                 }
             };
 
+            const drawCoutureItems = () => {
+                const baseAlpha = mode === 'workspace' ? 0.13 : 0.21;
+
+                for (const item of coutureItems) {
+                    if (!prefersReducedMotion) {
+                        item.y += item.vy;
+                        item.angle += item.spin;
+                        if (item.y < -40) {
+                            item.y = height + 40;
+                        }
+                    }
+
+                    ctx.save();
+                    ctx.translate(item.x, item.y);
+                    ctx.rotate(item.angle);
+                    ctx.scale(item.scale, item.scale);
+                    ctx.strokeStyle = item.isGold
+                        ? `rgba(218, 175, 75, ${baseAlpha})`
+                        : `rgba(197, 114, 139, ${baseAlpha})`;
+                    ctx.lineWidth = 1.15;
+
+                    if (item.type === 'scissors') {
+                        ctx.beginPath();
+                        ctx.arc(-10, 10, 5, 0, Math.PI * 2);
+                        ctx.moveTo(-6, 6);
+                        ctx.lineTo(14, -12);
+                        ctx.stroke();
+
+                        ctx.beginPath();
+                        ctx.arc(10, 10, 5, 0, Math.PI * 2);
+                        ctx.moveTo(6, 6);
+                        ctx.lineTo(-14, -12);
+                        ctx.stroke();
+                    } else if (item.type === 'ruler') {
+                        ctx.beginPath();
+                        ctx.moveTo(-18, 12);
+                        ctx.bezierCurveTo(-16, -10, 2, -16, 18, -6);
+                        ctx.bezierCurveTo(8, 2, -4, 6, -18, 12);
+                        ctx.stroke();
+                    } else {
+                        ctx.beginPath();
+                        ctx.moveTo(-22, 0);
+                        ctx.quadraticCurveTo(-8, -10, 0, 0);
+                        ctx.quadraticCurveTo(10, 10, 22, 0);
+                        ctx.stroke();
+                        for (let tick = -16; tick <= 16; tick += 8) {
+                            ctx.beginPath();
+                            ctx.moveTo(tick, -3);
+                            ctx.lineTo(tick, 3);
+                            ctx.stroke();
+                        }
+                    }
+
+                    ctx.restore();
+                }
+            };
+
             const loop = () => {
                 if (mouse.x !== null && mouse.y !== null) {
                     if (smoothMouse.x === null) {
@@ -272,6 +353,7 @@
 
                 ctx.clearRect(0, 0, width, height);
                 drawThreads();
+                drawCoutureItems();
                 drawParticles();
 
                 if (!prefersReducedMotion) {

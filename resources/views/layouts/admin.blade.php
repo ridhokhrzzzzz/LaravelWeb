@@ -12,6 +12,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="relative min-h-screen bg-ivory text-charcoal">
+    @if (session('show_alya_opening'))
+        <x-alya-opening subtitle="PANEL MANAJEMEN ALYA • PRESISI & ARTISTIK" />
+    @endif
     <x-particle-canvas mode="workspace" />
     {{-- Mobile Top Bar --}}
     <header class="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-sand bg-linen/95 px-4 py-3 backdrop-blur lg:hidden">

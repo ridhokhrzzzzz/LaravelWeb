@@ -449,7 +449,7 @@ class TailorPortfolioTest extends TestCase
             ->assertSee('Kebaya &amp; Busana Adat', false)
             ->assertSee('Jas &amp; Setelan Formal', false)
             ->assertSee('Bawa Kain Sendiri')
-            ->assertSee('Kain dari Atelier / Penjahit')
+            ->assertSee('Kain dari Rumah Jahit Alya')
             ->assertSee('Konsultasi Hasil Simulasi via WhatsApp')
             ->assertSee('https://wa.me/6288286492777?text=', false);
     }

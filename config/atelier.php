@@ -10,8 +10,8 @@ return [
     'whatsapp_display' => env('ATELIER_WHATSAPP_DISPLAY') ?: '+'.preg_replace('/^(\d{2})(\d{3})(\d{4})(\d+)$/', '$1 $2-$3-$4', $whatsappNumber),
     'address' => 'Jl. Kemang Raya No. 48, Jakarta Selatan',
     'hours' => 'Selasa – Minggu, 10.00 – 19.00 WIB',
-    'email' => 'atelier@ateliersenja.id',
-    'instagram' => '@ateliersenja.tailor',
+    'email' => 'hello@alya.id',
+    'instagram' => '@alya_official29',
     'estimator' => [
         'garment_types' => [
             ['key' => 'kebaya', 'label' => 'Kebaya & Busana Adat', 'min' => 450000, 'max' => 850000],
@@ -27,7 +27,7 @@ return [
         ],
         'fabric_sources' => [
             ['key' => 'bawa-sendiri', 'label' => 'Bawa Kain Sendiri', 'min_add' => 0, 'max_add' => 0],
-            ['key' => 'dari-penjahit', 'label' => 'Kain dari Atelier / Penjahit', 'min_add' => 350000, 'max_add' => 950000],
+            ['key' => 'dari-penjahit', 'label' => 'Kain dari Rumah Jahit Alya', 'min_add' => 350000, 'max_add' => 950000],
         ],
     ],
 ];

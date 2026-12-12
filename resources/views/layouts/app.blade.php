@@ -13,6 +13,12 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="relative min-h-screen flex flex-col bg-ivory text-charcoal selection:bg-bronze/20 selection:text-charcoal">
+    @if (request()->routeIs('home'))
+        <x-alya-opening />
+    @endif
+    <div id="alya-top-progress"
+         class="pointer-events-none fixed left-0 top-0 z-[900] h-[2px] w-0 bg-bronze transition-all duration-300 ease-out"
+         aria-hidden="true"></div>
     <x-particle-canvas mode="public" />
     @php
         $waGeneralUrl = \App\Models\Portfolio::whatsappLink('Halo ' . config('atelier.brand_name') . ', saya ingin berkonsultasi mengenai jasa jahit custom.');
@@ -117,7 +123,7 @@
         </div>
     </header>
 
-    <main class="relative z-10 flex-1">
+    <main class="alya-page-enter relative z-10 flex-1">
         @yield('content')
     </main>
 
@@ -197,6 +203,25 @@
             });
             menu?.querySelectorAll('a').forEach((link) => {
                 link.addEventListener('click', () => menu.classList.add('hidden'));
+            });
+
+            const progressBar = document.getElementById('alya-top-progress');
+            document.querySelectorAll('a[href]').forEach((anchor) => {
+                anchor.addEventListener('click', (event) => {
+                    const href = anchor.getAttribute('href') || '';
+                    if (
+                        !progressBar ||
+                        anchor.target === '_blank' ||
+                        href.startsWith('#') ||
+                        href.startsWith('mailto:') ||
+                        href.startsWith('tel:') ||
+                        event.metaKey ||
+                        event.ctrlKey
+                    ) {
+                        return;
+                    }
+                    progressBar.style.width = '78%';
+                });
             });
         })();
     </script>

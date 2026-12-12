@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', config('atelier.brand_name') . ' — Portofolio & Jasa Jahit Custom Bespoke')
+@section('title', config('atelier.brand_name') . ' — Portofolio & Jasa Jahit Custom')
 
 @section('content')
     @php
@@ -128,7 +128,7 @@
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-[0.2em] text-bronze">Portofolio Pilihan</p>
                     <h2 class="mt-2 font-serif text-3xl font-semibold text-charcoal sm:text-4xl">
-                        Karya Unggulan Atelier
+                        Karya Unggulan {{ config('atelier.brand_name') }}
                     </h2>
                     <p class="mt-2 max-w-xl text-sm text-taupe">
                         Hasil jahitan custom pilihan dengan detail konstruksi rapi, pemilihan bahan premium, dan sentuhan akhir tangan.

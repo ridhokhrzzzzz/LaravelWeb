@@ -29,3 +29,24 @@
         overflow-x: hidden;
     }
 }
+
+@keyframes alyaContentFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alya-page-enter {
+    animation: alyaContentFadeUp 250ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .alya-page-enter {
+        animation: none;
+    }
+}

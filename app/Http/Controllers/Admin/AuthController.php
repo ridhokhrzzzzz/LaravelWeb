@@ -34,6 +34,7 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+            session()->flash('show_alya_opening', true);
 
             return redirect()
                 ->intended(route('admin.portfolios.index'))

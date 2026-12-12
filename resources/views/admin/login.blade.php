@@ -12,6 +12,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="relative flex min-h-screen items-center justify-center bg-ivory px-4 py-12 text-charcoal">
+    <x-alya-opening subtitle="PORTAL MANAJEMEN ALYA • PRESISI & ARTISTIK" />
     <x-particle-canvas mode="public" />
     <div class="relative z-10 w-full max-w-md">
         <div class="mb-8 text-center">
